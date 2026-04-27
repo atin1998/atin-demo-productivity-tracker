@@ -84,3 +84,10 @@ def login(user: LoginModel):
             "email": db_user["email"]
         }
     }
+from fastapi.responses import FileResponse
+
+app = FastAPI()
+
+@app.get("/login")
+def get_login_page():
+    return FileResponse("frontend/login.html")
