@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Sign Up | Productivity Tracker</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #4facfe, #00f2fe);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .container {
+      background: #fff;
+      padding: 30px;
+      border-radius: 12px;
+      width: 350px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    .main-title {
+  text-align: center;
+  font-size: 26px;
+  margin-bottom: 5px;
+  color: #333;
+}
+
+.sub-title {
+  text-align: center;
+  font-size: 16px;
+  margin-bottom: 20px;
+  color: #666;
+}
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      background: #4facfe;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    button:hover {
+      background: #3b8de3;
+    }
+
+    .error {
+      color: red;
+      font-size: 12px;
+      display: none;
+    }
+
+    .success {
+      color: green;
+      text-align: center;
+      margin-top: 10px;
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+   <h1 class="main-title">Productivity Tracker</h1>
+  <h3 class="sub-title">Create Your Account</h3>
+
+  <input type="text" id="name" placeholder="Full Name">
+  <div id="nameError" class="error">Enter valid name</div>
+
+  <input type="email" id="email" placeholder="Email">
+  <div id="emailError" class="error">Enter valid email</div>
+
+  <input type="password" id="password" placeholder="Password">
+  <div id="passwordError" class="error">Password must be at least 6 characters</div>
+
+  <input type="password" id="confirmPassword" placeholder="Confirm Password">
+  <div id="confirmError" class="error">Passwords do not match</div>
+
+  <button onclick="signup()">Sign Up</button>
+  <button onclick="window.location.href='login.html'">Login</button>
+
+  <div id="successMsg" class="success">Signup Successful!</div>
+</div>
+
+<script>
+  function signup() {
+    let name = document.getElementById("name").value.trim();
+    let email = document.getElementById("email").value.trim();
+    let password = document.getElementById("password").value;
+    let confirmPassword = document.getElementById("confirmPassword").value;
+
+    let valid = true;
+
+    // Reset errors
+    document.querySelectorAll(".error").forEach(e => e.style.display = "none");
+
+    // Name validation
+    if (name.length < 2) {
+      document.getElementById("nameError").style.display = "block";
+      valid = false;
+    }
+
+    // Email validation
+    let emailPattern = /^[^ ]+@[^ ]+\.[a-z]{2,3}$/;
+    if (!email.match(emailPattern)) {
+      document.getElementById("emailError").style.display = "block";
+      valid = false;
+    }
+
+    // Password validation
+    if (password.length < 6) {
+      document.getElementById("passwordError").style.display = "block";
+      valid = false;
+    }
+
+    // Confirm password
+    if (password !== confirmPassword) {
+      document.getElementById("confirmError").style.display = "block";
+      valid = false;
+    }
+
+ if (valid) {
+
+  fetch("http://127.0.0.1:8000/signup", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      name: name,
+      email: email,
+      password: password
+    })
+  })
+  .then(response => response.json())
+  .then(data => {
+
+    if (data.message === "Signup successful") {
+      document.getElementById("successMsg").style.display = "block";
+
+      // optional redirect to login page
+      setTimeout(() => {
+        window.location.href = "login.html";
+      }, 1000);
+
+    } else {
+      alert(data.detail || "Something went wrong");
+    }
+
+  })
+  .catch(error => {
+    console.error("Error:", error);
+    alert("Server not reachable");
+  });
+
+}
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,32 @@
+
+
+services:
+  backend:
+    build: ./backend
+    container_name: fastapi_app
+    expose:
+      - "8000"
+    depends_on:
+      - mongo
+    environment:
+      - MONGO_URL=mongodb://mongo:27017
+
+  mongo:
+    image: mongo
+    container_name: mongo_db
+    volumes:
+      - mongo_data:/data/db
+
+  nginx:
+    image: nginx:latest
+    container_name: nginx_server
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf
+      - ./frontend:/usr/share/nginx/html
+    depends_on:
+      - backend
+
+volumes:
+  mongo_data:
